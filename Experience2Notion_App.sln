@@ -7,7 +7,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Experience2Notion_App", "Ex
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Experience2Notion", "..\Experience2Notion\Experience2Notion\Experience2Notion.csproj", "{5716F0F5-5967-4267-B65C-B9426AE08E74}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Experience2Notion_App.Tests", "Experience2Notion_App.Tests\Experience2Notion_App.Tests.csproj", "{91255D1C-BDF9-4031-B411-75F35F9AA802}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Experience2Notion_App.UnitTests", "Experience2Notion_App.UnitTests\Experience2Notion_App.UnitTests.csproj", "{91255D1C-BDF9-4031-B411-75F35F9AA802}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
