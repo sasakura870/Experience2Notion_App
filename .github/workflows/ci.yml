@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      library_ref:
+        description: Experience2Notion のコミットSHAまたはブランチ
+        required: true
+        default: main
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: Experience2Notion_App
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: Experience2Notion_App
+      - uses: actions/checkout@v4
+        with:
+          repository: sasakura870/Experience2Notion
+          ref: ${{ inputs.library_ref || 'main' }}
+          path: Experience2Notion
+          persist-credentials: false
+      - name: 検証対象のコミットを記録
+        run: |
+          echo "Experience2Notion_App $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Experience2Notion $(git -C ../Experience2Notion rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+      - name: 依存関係の復元
+        run: dotnet restore
+      - name: ライブラリとAppのビルド
+        run: dotnet build --configuration Release --no-restore
+      - name: 回帰テスト
+        run: dotnet test Experience2Notion_App.Tests --configuration Release --no-build -- RunConfiguration.TreatNoTestsAsError=true
