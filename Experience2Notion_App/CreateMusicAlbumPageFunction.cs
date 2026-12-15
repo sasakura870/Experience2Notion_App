@@ -1,4 +1,6 @@
-﻿using Experience2Notion.Services;
+﻿using Experience2Notion.Models.Notions;
+using Experience2Notion.Models.MusicAlbums;
+using Experience2Notion.Services;
 using Experience2Notion_App.Models;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -9,11 +11,37 @@ using System.Text.Json;
 
 namespace Experience2Notion_App;
 
-public class CreateMusicAlbumPageFunction(ILogger<CreateMusicAlbumPageFunction> logger, MusicAlbumSearchClient musicAlbumSearchClient, NotionClient notionClient)
+public class CreateMusicAlbumPageFunction
 {
-    private readonly ILogger<CreateMusicAlbumPageFunction> _logger = logger;
-    private readonly MusicAlbumSearchClient _musicAlbumSearchClient = musicAlbumSearchClient;
-    private readonly NotionClient _notionClient = notionClient;
+    private readonly ILogger<CreateMusicAlbumPageFunction> _logger;
+    private readonly Func<string, string, Task<Album?>> _search;
+    private readonly Func<string, Task<byte[]>> _download;
+    private readonly Func<string, byte[], string, Task<string>> _upload;
+    private readonly Func<string, IEnumerable<string>, string, string, string, Task<CreatePageResponse>> _createPage;
+
+    public CreateMusicAlbumPageFunction(ILogger<CreateMusicAlbumPageFunction> logger, MusicAlbumSearchClient musicAlbumSearchClient, NotionClient notionClient)
+        : this(logger, musicAlbumSearchClient.SearchAlbumAsync, DownloadAsync,
+            notionClient.UploadImageAsync, notionClient.CreateMusicAlbumPageAsync) { }
+
+    internal CreateMusicAlbumPageFunction(
+        ILogger<CreateMusicAlbumPageFunction> logger,
+        Func<string, string, Task<Album?>> search,
+        Func<string, Task<byte[]>> download,
+        Func<string, byte[], string, Task<string>> upload,
+        Func<string, IEnumerable<string>, string, string, string, Task<CreatePageResponse>> createPage)
+    {
+        _logger = logger;
+        _search = search;
+        _download = download;
+        _upload = upload;
+        _createPage = createPage;
+    }
+
+    private static async Task<byte[]> DownloadAsync(string url)
+    {
+        using var httpClient = new HttpClient();
+        return await httpClient.GetByteArrayAsync(url);
+    }
 
     [Function("CreateMusicAlbumPage")]
     public async Task<IActionResult> Run([HttpTrigger(AuthorizationLevel.Function, "post")] HttpRequest req)
@@ -25,7 +53,7 @@ public class CreateMusicAlbumPageFunction(ILogger<CreateMusicAlbumPageFunction> 
         {
             return new BadRequestObjectResult($"アルバム名もしくはアーティスト名が指定されていません。");
         }
-        var albumData = await _musicAlbumSearchClient.SearchAlbumAsync(album.Title, album.Artist);
+        var albumData = await _search(album.Title, album.Artist);
         if (albumData is null)
         {
             return new BadRequestObjectResult($"指定されたアルバムが見つかりませんでした。Title: {album.Title}, Artist: {album.Artist}");
@@ -33,11 +61,10 @@ public class CreateMusicAlbumPageFunction(ILogger<CreateMusicAlbumPageFunction> 
         var imageData = Array.Empty<byte>();
         if (albumData.Images.Count != 0)
         {
-            using var httpClient = new HttpClient();
-            imageData = await httpClient.GetByteArrayAsync(albumData.Images[0].Url);
+            imageData = await _download(albumData.Images[0].Url);
         }
-        var imageId = await _notionClient.UploadImageAsync($"{albumData.Name}.jpg", imageData, MediaTypeNames.Image.Jpeg);
-        var result = await _notionClient.CreateMusicAlbumPageAsync(albumData.Name, albumData.Artists.Select(artist => artist.Name), albumData.ExternalUrl, albumData.ReleaseDate, imageId);
+        var imageId = await _upload($"{albumData.Name}.jpg", imageData, MediaTypeNames.Image.Jpeg);
+        var result = await _createPage(albumData.Name, albumData.Artists.Select(artist => artist.Name), albumData.ExternalUrl, albumData.ReleaseDate, imageId);
         return new OkObjectResult(result);
     }
 }

@@ -7,6 +7,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Experience2Notion_App", "Ex
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Experience2Notion", "..\Experience2Notion\Experience2Notion\Experience2Notion.csproj", "{5716F0F5-5967-4267-B65C-B9426AE08E74}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Experience2Notion_App.Tests", "Experience2Notion_App.Tests\Experience2Notion_App.Tests.csproj", "{91255D1C-BDF9-4031-B411-75F35F9AA802}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -21,6 +23,10 @@ Global
 		{5716F0F5-5967-4267-B65C-B9426AE08E74}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{5716F0F5-5967-4267-B65C-B9426AE08E74}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{5716F0F5-5967-4267-B65C-B9426AE08E74}.Release|Any CPU.Build.0 = Release|Any CPU
+		{91255D1C-BDF9-4031-B411-75F35F9AA802}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{91255D1C-BDF9-4031-B411-75F35F9AA802}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{91255D1C-BDF9-4031-B411-75F35F9AA802}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{91255D1C-BDF9-4031-B411-75F35F9AA802}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

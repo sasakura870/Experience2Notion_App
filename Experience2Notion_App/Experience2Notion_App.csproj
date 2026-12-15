@@ -21,4 +21,7 @@
     <ProjectReference Include="..\..\Experience2Notion\Experience2Notion\Experience2Notion.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="Experience2Notion_App.Tests" />
+  </ItemGroup>
 </Project>
