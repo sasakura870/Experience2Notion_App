@@ -49,7 +49,7 @@ global.json はインストール済みの9.0系から最新の機能バンド�
 dotnet --version
 dotnet restore
 dotnet build --configuration Release --no-restore
-dotnet test Experience2Notion_App.Tests --configuration Release --no-build -- RunConfiguration.TreatNoTestsAsError=true
+dotnet test Experience2Notion_App.UnitTests --configuration Release --no-build -- RunConfiguration.TreatNoTestsAsError=true
 ```
 
 テスト未検出も失敗とする。確認するには上記のテストコマンドの `--no-build` の直後に

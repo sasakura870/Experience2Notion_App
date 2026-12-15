@@ -45,4 +45,4 @@ jobs:
       - name: ライブラリとAppのビルド
         run: dotnet build --configuration Release --no-restore
       - name: 回帰テスト
-        run: dotnet test Experience2Notion_App.Tests --configuration Release --no-build -- RunConfiguration.TreatNoTestsAsError=true
+        run: dotnet test Experience2Notion_App.UnitTests --configuration Release --no-build -- RunConfiguration.TreatNoTestsAsError=true
