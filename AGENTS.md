@@ -1,50 +1,23 @@
 # AGENTS.md
 
-## リポジトリの目的
+このAzure Functions APIはiPhoneショートカットからのHTTP入力を検証し、[Experience2Notion](https://github.com/sasakura870/Experience2Notion) のサービスを呼び出します。
 
-Experience2Notion_App は、個人の Notion データベースに書籍、音楽アルバム、飲食店の感想ページを作成するための Azure Functions API です。
+## 着手前
 
-外部サービス検索、Notion API ペイロード作成、画像アップロード、Notion ページ作成のロジックは関連リポジトリ `Experience2Notion` のクラスライブラリが担当し、このリポジトリは HTTP トリガーの受付、リクエストの検証、ライブラリ呼び出しのオーケストレーションを担当します。
+- [構成と配置方針](docs/PROJECT_OVERVIEW.md)で対象の処理と呼び出し元を特定し、[技術仕様](docs/TECHNICAL_SPECIFICATION.md)と実装を照合する。環境構築は[セットアップ](docs/SETUP_GUIDE.md)、テストの追加・レビューは[テスト方針](docs/testing-guidelines.md)を参照する。
+- Issueの対応内容、受け入れ条件、対象外、制約、影響範囲、実装の手掛かりを確認する。事実・仮説・未確認事項を分け、コードで確認できる点は調べる。互換性や保存結果に関わる判断が残る場合は着手前に確認する。
+- 調査のみならGitHub DiscussionsのQ&Aで[調査テンプレート](.github/DISCUSSION_TEMPLATE/q-a.yml)を使う。利用できなければ依頼元に回答する。調査中はコード・設定・文書・Notionのデータを変更せず、不要な外部通信を避ける。結論に根拠を添え、変更に移る際は合意した内容をIssueに引き継ぎ、関連するDiscussionと相互リンクする。
 
-主な利用フローは以下です。
+## 実装と互換性
 
-1. iPhone ショートカットで書籍、音楽アルバム、飲食店の情報を取得する。
-2. ショートカットがこの Azure Functions API を呼び出す。
-3. API が `Experience2Notion` ライブラリを呼び出す。
-4. ライブラリが必要に応じて外部サービスを検索し、Notion ページを作成する。
-5. API レスポンスをもとに、iPhone 側で作成された Notion ページを開く。
+- Functionは入力検証と処理順の制御を担当する。新しい外部通信はライブラリのサービスにまとめ、利用するサービスを `Program.cs` に登録する。C#はUTF-8 BOM付きで保存する。
+- POST、Function認可、JSONキー、成功時の `url`、エラー形式はショートカットとの契約。変更時はショートカットの修正要否と適用順序を確認する。
+- 飲食店では5行住所の扱い、店名→店名と住所の検索順、ページ上限、店舗URLの判定を維持する。Braveの0件判定は例外の文言に依存する。APIエラーで再検索しない。
+- 依頼と無関係な変更を避ける。APIキー、DB ID、関数キー、ローカル設定をコミットしない。住所、画像、リクエスト本文や秘密情報をログやGitHubに追加しない。
 
-## 技術スタック
+## 検証とGitHub
 
-- 言語: C#
-- ターゲットフレームワーク: .NET 9
-- Azure Functions v4 (isolated worker、`Microsoft.Azure.Functions.Worker`)
-- HTTP トリガーは ASP.NET Core 統合 (`HttpTrigger` + `IActionResult`)
-- テレメトリ: Application Insights
-- `Experience2Notion` ライブラリはプロジェクト参照 (`..\..\Experience2Notion\Experience2Notion\Experience2Notion.csproj`)
-
-## ディレクトリ構成
-
-- `Experience2Notion_App/CreateBookPageFunction.cs`: 書籍ページ作成の Function。ISBN 検索、表紙取得、ページ作成を行う。
-- `Experience2Notion_App/CreateMusicAlbumPageFunction.cs`: 音楽アルバムページ作成の Function。アルバム検索、ジャケット取得、ページ作成を行う。
-- `Experience2Notion_App/CreateRestaurantPageFunction.cs`: 飲食店ページ作成の Function。食べログのリンク検索、写真アップロード、ページ作成を行う。
-- `Experience2Notion_App/Models/`: 各エンドポイントのリクエストモデル (`System.Text.Json` の `JsonPropertyName` で snake_case にマッピング)。
-- `Experience2Notion_App/Program.cs`: DI 登録 (`Experience2Notion` のサービスクラスをシングルトンで登録)。
-
-## 実装時の注意
-
-- リクエスト JSON のプロパティ名 (`isbn`、`title`、`artist`、`name`、`address`、`visit_date`、`photos`) は iPhone ショートカットとの契約。変更する場合はショートカット側も更新が必要。
-- すべての Function は `AuthorizationLevel.Function` の POST。レスポンスは成功時に Notion のページ作成レスポンス、失敗時に 400 とエラーメッセージを返す。
-- 飲食店の `address` は 5 行形式 (1行目: 店名、2行目: 郵便番号、3行目: 市町村、4行目: 番地、5行目: 国) を前提にパースする。
-- 飲食店の食べログ検索は Brave Search API (`BraveSearchClient`) を利用する。まず店名のみで検索し、見つからない場合は店名 + 住所で再検索する。クエリ1つあたりの検索ページ数には上限 (`MaxSearchPages`) があり、クォータ枯渇を防ぐ。店舗トップページの URL 形式は正規表現 (`TabelogRegex`) で判定する。
-- `BraveSearchClient` は「検索結果0件」と「APIエラー (レート制限など)」の両方で `Experience2NotionException` を投げる。0件はメッセージで判別してクエリ緩和・打ち切りに使い、APIエラーは呼び出し元に伝播させて 400 を返す。
-- ソースファイルのエンコーディングは UTF-8 (BOM付き) に統一する。Shift-JIS で保存すると日本語文字列が文字化けする (issue #19)。
-- `Experience2Notion` ライブラリの公開クラスや公開メソッドの形に依存している。ライブラリ側との契約変更は両リポジトリ合わせて行う。
-- 新しいサービスクラスを利用する場合は `Program.cs` に DI 登録を追加する。
-- シークレット、API キー、データベース ID、`local.settings.json` はコミットしない。
-
-## 検証
-
-- コード変更後はリポジトリルートで `dotnet build` を実行する。ビルドには `Experience2Notion` リポジトリが同じ親ディレクトリに存在する必要がある。
-- 現時点ではテストプロジェクトは存在しない。今後テストを追加する場合は、外部 HTTP/API 呼び出しをライブサービスではなくモック化する。
-- リクエスト契約に影響する変更は iPhone ショートカット側、ライブラリ契約に影響する変更は `Experience2Notion` リポジトリと合わせて確認する。
+- コード変更後はルートで `dotnet build` を実行する。同じ親ディレクトリにライブラリが必要。 自動テストでは外部通信をモック化する。
+- 文書、Issue、PR、レビュー、コードコメントは日本語、識別子は英語で書く。GitHub操作には原則 `gh` を使い、ブランチ名は `codex/iss123_short_description` を基本とする。
+- 変更には[バグ](.github/ISSUE_TEMPLATE/0_bug.md)、[機能変更](.github/ISSUE_TEMPLATE/1_enhancement.md)、[保守](.github/ISSUE_TEMPLATE/2_maintenance.md)から選ぶ。[PRテンプレート](.github/PULL_REQUEST_TEMPLATE.md)に受け入れ条件を原文のまま転記し、項目ごとに対応と確認結果を示す。
+- 手動確認には前提・手順・期待結果を記す。未実施の検証、理由、残るリスクを明記する。両リポジトリを変更する場合はPRを相互に参照し、適用順を示す。個別の作業記録はIssue・PRに残し、恒久的な仕様・方針を文書に反映する。

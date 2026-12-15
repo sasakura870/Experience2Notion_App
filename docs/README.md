@@ -1,0 +1,12 @@
+# 開発ドキュメント
+
+[利用方法](../README.md)と[AI向け作業ルール](../AGENTS.md)を入口に、目的に応じて参照する。
+
+| 目的 | 参照先 |
+| --- | --- |
+| 変更対象と責務を判断する | [プロジェクト概要](PROJECT_OVERVIEW.md) |
+| ビルドや実行に必要な設定を調べる | [セットアップ](SETUP_GUIDE.md) |
+| JSON入力とHTTP応答を確認する | [技術仕様](TECHNICAL_SPECIFICATION.md) |
+| 回帰テストを設計する | [テスト方針](testing-guidelines.md) |
+
+外部検索とNotionへの保存は [Experience2Notion](https://github.com/sasakura870/Experience2Notion) を参照する。

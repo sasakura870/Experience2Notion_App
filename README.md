@@ -26,7 +26,7 @@ ISBN をもとに Google Books で書籍情報を検索し、表紙画像を取�
 
 ### CreateMusicAlbumPage
 
-アルバム名とアーティスト名をもとに Spotify または MusicBrainz でアルバム情報を検索し、ジャケット画像を取得して Notion に音楽アルバムページを作成します。
+アルバム名とアーティスト名をもとに MusicBrainz でアルバム情報を検索し、ジャケット画像を取得して Notion に音楽アルバムページを作成します。
 
 ```json
 {
@@ -53,35 +53,10 @@ ISBN をもとに Google Books で書籍情報を検索し、表紙画像を取�
 
 ### レスポンス
 
-成功時は Notion API の ページ作成レスポンス (作成されたページの URL を含む) をそのまま返します。失敗時は 400 とエラーメッセージを返します。
+成功時は HTTP 200 で `{"url":"https://example.com/page"}` の形で作成ページのURLを返します。必須入力の不足などは400です。例外の扱いは[技術仕様](docs/TECHNICAL_SPECIFICATION.md)を参照してください。
 
-## 環境変数
+## ビルドと実行
 
-Azure Functions のアプリケーション設定 (ローカルでは `local.settings.json`) に以下を設定します。
+.NET 9 SDKと、このリポジトリと同じ親ディレクトリに配置した [Experience2Notion](https://github.com/sasakura870/Experience2Notion) が必要です。リポジトリルートで `dotnet build` を実行します。実行時の環境変数とローカル起動手順は[セットアップ](docs/SETUP_GUIDE.md)にまとめています。
 
-- `NOTION_API_KEY`
-- `NOTION_DB_ID`
-- `GOOGLE_BOOKS_API_KEY`
-- `SPOTIFY_CLIENT_ID`
-- `SPOTIFY_CLIENT_SECRET`
-- `BRAVE_SEARCH_API_KEY`
-
-`local.settings.json` はコミットしないでください。
-
-## 技術スタック
-
-- .NET 9 / Azure Functions v4 (isolated worker)
-- Application Insights
-- `Experience2Notion` クラスライブラリ (プロジェクト参照)
-
-## ビルド
-
-`Experience2Notion` リポジトリを本リポジトリと同じ親ディレクトリに配置した上で、リポジトリルートで以下を実行します。
-
-```powershell
-dotnet build
-```
-
-## 関連リポジトリ
-
-- [Experience2Notion](https://github.com/sasakura870/Experience2Notion): このアプリが利用するクラスライブラリ。
+[開発ドキュメント](docs/README.md) · [AI向け作業ルール](AGENTS.md)

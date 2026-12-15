@@ -1,0 +1,31 @@
+title: "[調査] "
+body:
+  - type: markdown
+    attributes:
+      value: 調査中はコード、設定、文書、Notionのデータを変更しません。秘密情報や個人情報は記載しないでください。
+  - type: textarea
+    attributes:
+      label: 背景
+      description: 調査が必要になった経緯
+  - type: textarea
+    attributes:
+      label: 明らかにしたいこと
+      description: 回答が必要な質問を一つずつ記載
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: 確認済みの事実
+      description: 根拠となるコードや匿名化した再現結果
+  - type: textarea
+    attributes:
+      label: 仮説と未確認事項
+      description: 事実と区別して記載
+  - type: textarea
+    attributes:
+      label: 調査範囲と方法
+      description: 対象リポジトリ、確認箇所、対象外。不要な外部API呼び出しを避ける
+  - type: textarea
+    attributes:
+      label: 完了条件
+      description: 各質問に根拠を添えて回答し、変更が必要ならIssueと相互リンクする
