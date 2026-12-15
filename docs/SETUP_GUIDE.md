@@ -37,3 +37,27 @@ func start
 ```
 
 起動ログのFunction名とURLを確認する。[リクエスト例](../README.md)の写真は説明用の文字列なので、写真なしの確認には空配列を使う。実際のPOSTでは外部APIの利用やページ作成が発生する。実機確認では検証用データを使い、返されたURLから想定したページを開けることを確認する。
+
+## CIの再現
+
+PRとmainへのpushで、対象フレームワークに合わせて .NET 9 SDK を使用する。
+global.json はインストール済みの9.0系から最新の機能バンドを選ぶ。
+通常は隣接する Experience2Notion の main を使用する。Appのソリューションにはライブラリ本体も含まれる。
+リポジトリのルートで次を実行する。本番用の環境変数やAPIキーは不要。
+
+```powershell
+dotnet --version
+dotnet restore
+dotnet build --configuration Release --no-restore
+dotnet test Experience2Notion_App.UnitTests --configuration Release --no-build -- RunConfiguration.TreatNoTestsAsError=true
+```
+
+テスト未検出も失敗とする。確認するには上記のテストコマンドの `--no-build` の直後に
+`--filter FullyQualifiedName~NoSuchCase` を追加し、終了コードが0以外になることを確認する。
+
+関連PRを検証するときは、ワークフローがmainに入った後に Actions → CI → Run workflow で
+Appの対象ブランチを選び、`library_ref` にライブラリの40桁のコミットSHAを指定する。
+存在しない参照は取得ステップで失敗する。公開リポジトリの読み取りに専用トークンは不要。
+実行概要に出た両方のSHAを別々の新しいクローンで `git switch --detach <SHA>` により選択し、
+上記の手順を実行すれば同じ組み合わせを検証できる。PR時のAppのSHAはテスト用マージコミットなので、
+必要に応じて `git fetch origin refs/pull/<PR番号>/merge` で取得する。
