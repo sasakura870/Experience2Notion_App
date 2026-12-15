@@ -1,4 +1,5 @@
-﻿using Experience2Notion.Exceptions;
+﻿using Experience2Notion.Models.Notions;
+using Experience2Notion.Exceptions;
 using Experience2Notion.Models.Braves;
 using Experience2Notion.Services;
 using Experience2Notion_App.Models;
@@ -12,14 +13,31 @@ using System.Text.RegularExpressions;
 
 namespace Experience2Notion_App;
 
-public partial class CreateRestaurantPageFunction(ILogger<CreateRestaurantPageFunction> logger, BraveSearchClient braveSearchClient, NotionClient notionClient)
+public partial class CreateRestaurantPageFunction
 {
     // クエリ1つあたりの最大検索ページ数 (クォータ枯渇防止のための上限)
     private const int MaxSearchPages = 3;
 
-    private readonly ILogger<CreateRestaurantPageFunction> _logger = logger;
-    private readonly BraveSearchClient _braveSearchClient = braveSearchClient;
-    private readonly NotionClient _notionClient = notionClient;
+    private readonly ILogger<CreateRestaurantPageFunction> _logger;
+    private readonly Func<string, int, Task<IReadOnlyList<BraveSearchResult>>> _search;
+    private readonly Func<string, byte[], string, Task<string>> _upload;
+    private readonly Func<string, string, string, string, IEnumerable<string>, Task<CreatePageResponse>> _createPage;
+
+    public CreateRestaurantPageFunction(ILogger<CreateRestaurantPageFunction> logger, BraveSearchClient braveSearchClient, NotionClient notionClient)
+        : this(logger, (query, offset) => braveSearchClient.SearchAsync(query, offset),
+            notionClient.UploadImageAsync, notionClient.CreateRestaurantPageAsync) { }
+
+    internal CreateRestaurantPageFunction(
+        ILogger<CreateRestaurantPageFunction> logger,
+        Func<string, int, Task<IReadOnlyList<BraveSearchResult>>> search,
+        Func<string, byte[], string, Task<string>> upload,
+        Func<string, string, string, string, IEnumerable<string>, Task<CreatePageResponse>> createPage)
+    {
+        _logger = logger;
+        _search = search;
+        _upload = upload;
+        _createPage = createPage;
+    }
 
     [Function("CreateRestaurantPage")]
     public async Task<IActionResult> Run([HttpTrigger(AuthorizationLevel.Function, "post")] HttpRequest req)
@@ -61,11 +79,11 @@ public partial class CreateRestaurantPageFunction(ILogger<CreateRestaurantPageFu
             foreach (var photo in data.Photos)
             {
                 var photoData = Convert.FromBase64String(photo);
-                var imageId = await _notionClient.UploadImageAsync($"{data.Name}.jpg", photoData, MediaTypeNames.Image.Jpeg);
+                var imageId = await _upload($"{data.Name}.jpg", photoData, MediaTypeNames.Image.Jpeg);
                 imageIdList.Add(imageId);
             }
 
-            var result = await _notionClient.CreateRestaurantPageAsync(name, address, link, visitDate, imageIdList);
+            var result = await _createPage(name, address, link, visitDate, imageIdList);
             return new OkObjectResult(result);
         }
         catch (Experience2NotionException ex)
@@ -89,7 +107,7 @@ public partial class CreateRestaurantPageFunction(ILogger<CreateRestaurantPageFu
             IReadOnlyList<BraveSearchResult> searchResults;
             try
             {
-                searchResults = await _braveSearchClient.SearchAsync(query, offset);
+                searchResults = await _search(query, offset);
             }
             catch (Experience2NotionException ex) when (ex.Message.Contains("検索結果が見つかりませんでした"))
             {
