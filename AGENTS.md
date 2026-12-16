@@ -1,6 +1,6 @@
 # AGENTS.md
 
-このAzure Functions APIはiPhoneショートカットからのHTTP入力を検証し、[Experience2Notion](https://github.com/sasakura870/Experience2Notion) のサービスを呼び出します。
+この .NET 10 の Azure Functions APIはiPhoneショートカットからのHTTP入力を検証し、[Experience2Notion](https://github.com/sasakura870/Experience2Notion) のサービスを呼び出します。
 
 ## 着手前
 

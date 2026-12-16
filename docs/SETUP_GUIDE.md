@@ -2,7 +2,7 @@
 
 ## ビルド
 
-.NET 9 SDKを用意し、次の2つを同じ親ディレクトリに配置する。[プロジェクト参照](../Experience2Notion_App/Experience2Notion_App.csproj)は相対パスで解決される。
+.NET 10 SDKを用意し、次の2つを同じ親ディレクトリに配置する。[プロジェクト参照](../Experience2Notion_App/Experience2Notion_App.csproj)は相対パスで解決される。
 
 ```text
 Experience2Notion/Experience2Notion/Experience2Notion.csproj
@@ -16,6 +16,8 @@ dotnet --list-sdks
 dotnet restore
 dotnet build --no-restore
 ```
+
+Codex Cloud では、隣接するライブラリに `docs/CLOUD_SETUP.md` がある場合は共通の SDK 構築手順も参照する。
 
 ## ローカル起動
 
@@ -40,8 +42,8 @@ func start
 
 ## CIの再現
 
-PRとmainへのpushで、対象フレームワークに合わせて .NET 9 SDK を使用する。
-global.json はインストール済みの9.0系から最新の機能バンドを選ぶ。
+PRとmainへのpushで、対象フレームワークに合わせて .NET 10 SDK を使用する。
+global.json はインストール済みの10.0系から最新の機能バンドを選ぶ。
 通常は隣接する Experience2Notion の main を使用する。Appのソリューションにはライブラリ本体も含まれる。
 リポジトリのルートで次を実行する。本番用の環境変数やAPIキーは不要。
 
@@ -50,7 +52,15 @@ dotnet --version
 dotnet restore
 dotnet build --configuration Release --no-restore
 dotnet test Experience2Notion_App.UnitTests --configuration Release --no-build -- RunConfiguration.TreatNoTestsAsError=true
+dotnet publish Experience2Notion_App -c Release --no-build
 ```
+
+最後のコマンドはローカルに発行成果物を生成する。Azure へのデプロイは行わない。
+`Experience2Notion_App/bin/Release/net10.0/publish` に `host.json`、`worker.config.json`、`Experience2Notion_App.dll` があることを確認する。
+`Azure.Functions.Sdk` ではワーカーが関数を検出する。生成されたメタデータを調べる場合は
+`dotnet build Experience2Notion_App -c Release -t:Rebuild -p:EmitCompilerGeneratedFiles=true` を実行し、
+`obj/Release/net10.0/generated` 配下の `GeneratedFunctionMetadataProvider.g.cs` で
+`CreateBookPage`、`CreateMusicAlbumPage`、`CreateRestaurantPage` の登録を確認する。
 
 テスト未検出も失敗とする。確認するには上記のテストコマンドの `--no-build` の直後に
 `--filter FullyQualifiedName~NoSuchCase` を追加し、終了コードが0以外になることを確認する。

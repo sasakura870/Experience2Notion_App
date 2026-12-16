@@ -57,6 +57,6 @@ ISBN をもとに Google Books で書籍情報を検索し、表紙画像を取�
 
 ## ビルドと実行
 
-.NET 9 SDKと、このリポジトリと同じ親ディレクトリに配置した [Experience2Notion](https://github.com/sasakura870/Experience2Notion) が必要です。リポジトリルートで `dotnet build` を実行します。実行時の環境変数とローカル起動手順は[セットアップ](docs/SETUP_GUIDE.md)にまとめています。
+.NET 10 SDKと、このリポジトリと同じ親ディレクトリに配置した [Experience2Notion](https://github.com/sasakura870/Experience2Notion) が必要です。リポジトリルートで `dotnet build` を実行します。実行時の環境変数とローカル起動手順は[セットアップ](docs/SETUP_GUIDE.md)にまとめています。
 
 [開発ドキュメント](docs/README.md) · [AI向け作業ルール](AGENTS.md)

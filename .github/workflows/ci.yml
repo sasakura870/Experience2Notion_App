@@ -39,10 +39,18 @@ jobs:
           echo "Experience2Notion $(git -C ../Experience2Notion rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 9.0.x
+          dotnet-version: 10.0.x
+      - name: SDK バージョンの確認
+        run: dotnet --version
       - name: 依存関係の復元
         run: dotnet restore
       - name: ライブラリとAppのビルド
         run: dotnet build --configuration Release --no-restore
       - name: 回帰テスト
         run: dotnet test Experience2Notion_App.UnitTests --configuration Release --no-build -- RunConfiguration.TreatNoTestsAsError=true
+      - name: Functions の発行成果物を検証
+        run: |
+          dotnet publish Experience2Notion_App -c Release --no-build -o "$RUNNER_TEMP/functions"
+          test -s "$RUNNER_TEMP/functions/host.json"
+          test -s "$RUNNER_TEMP/functions/worker.config.json"
+          test -s "$RUNNER_TEMP/functions/Experience2Notion_App.dll"

@@ -1,6 +1,6 @@
 # プロジェクト概要
 
-iPhoneショートカット → Azure Functions v4（.NET 9 isolated worker）→ [Experience2Notion](https://github.com/sasakura870/Experience2Notion) → Notion の順で処理する。ショートカットは成功時の url でページを開く。
+iPhoneショートカット → Azure Functions v4（.NET 10 isolated worker）→ [Experience2Notion](https://github.com/sasakura870/Experience2Notion) → Notion の順で処理する。ショートカットは成功時の url でページを開く。
 
 ## 処理の分担
 
