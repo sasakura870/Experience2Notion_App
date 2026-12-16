@@ -28,7 +28,11 @@ internal static class FunctionChecks
     }
 
     public static void AssertBadRequest(IActionResult result)
-        => Assert.Equal(400, Assert.IsType<BadRequestObjectResult>(result).StatusCode);
+    {
+        var error = Assert.IsType<BadRequestObjectResult>(result);
+        Assert.Equal(400, error.StatusCode);
+        Assert.False(string.IsNullOrWhiteSpace(Assert.IsType<string>(error.Value)));
+    }
 
     public static Task<string> NoUpload(string name, byte[] bytes, string mime)
         => throw new InvalidOperationException();

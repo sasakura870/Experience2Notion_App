@@ -12,3 +12,5 @@
 | Appの監視対象を確認する | [Appの定期点検](monitoring.md) |
 
 外部検索とNotionへの保存は [Experience2Notion](https://github.com/sasakura870/Experience2Notion) を参照する。
+
+[Functionsとショートカットの互換性確認](HTTP_COMPATIBILITY.md)
