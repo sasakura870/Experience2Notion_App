@@ -4,6 +4,8 @@
 
 ## 着手前
 
+- 手動・定期の保守候補を扱うときは[自律保守の判断基準](docs/autonomous-maintenance.md)から該当するSkillを選び、実装前に権限、重複、互換性を確認する。
+
 - [構成と配置方針](docs/PROJECT_OVERVIEW.md)で対象の処理と呼び出し元を特定し、[技術仕様](docs/TECHNICAL_SPECIFICATION.md)と実装を照合する。環境構築は[セットアップ](docs/SETUP_GUIDE.md)、テストの調査・追加・レビュー・リファクタリングは[テスト実装規約](docs/testing-guidelines.md)を参照する。
 - Issueの対応内容、受け入れ条件、対象外、制約、影響範囲、実装の手掛かりを確認する。事実・仮説・未確認事項を分け、コードで確認できる点は調べる。互換性や保存結果に関わる判断が残る場合は着手前に確認する。
 - 調査のみならGitHub DiscussionsのQ&Aで[調査テンプレート](.github/DISCUSSION_TEMPLATE/q-a.yml)を使う。利用できなければ依頼元に回答する。調査中はコード・設定・文書・Notionのデータを変更せず、不要な外部通信を避ける。結論に根拠を添え、変更に移る際は合意した内容をIssueに引き継ぎ、関連するDiscussionと相互リンクする。
