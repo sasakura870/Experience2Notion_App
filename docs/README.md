@@ -14,3 +14,5 @@
 外部検索とNotionへの保存は [Experience2Notion](https://github.com/sasakura870/Experience2Notion) を参照する。
 
 [Functionsとショートカットの互換性確認](HTTP_COMPATIBILITY.md)
+
+[Windows 従量課金の .NET 10 切替と切り戻し](NET10_ROLLOUT.md)
