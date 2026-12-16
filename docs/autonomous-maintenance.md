@@ -4,6 +4,8 @@
 
 [保守判断](../.agents/skills/e2n-app-maintenance/SKILL.md) から [バグ探索](../.agents/skills/e2n-app-bug-hunt/SKILL.md)、[仕様変更調査](../.agents/skills/e2n-app-api-change/SKILL.md)、[リファクタリング評価](../.agents/skills/e2n-app-refactor/SKILL.md) を選ぶ。実装前に [AGENTS.md](../AGENTS.md) と [技術仕様](TECHNICAL_SPECIFICATION.md) を照合する。アプリ固有の制約を共通方針に加え、両方を満たす範囲で作業する。
 
+[Appの定期点検](monitoring.md) に従い、定期点検では調査・報告と許可されたIssue作成までにとどめる。
+
 ## 実装前に相談する境界
 
 | 確認先 | 変更前に止める条件 |
