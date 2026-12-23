@@ -53,7 +53,18 @@ public class CreateMusicAlbumPageFunction
         {
             return new BadRequestObjectResult($"アルバム名もしくはアーティスト名が指定されていません。");
         }
-        var albumData = await _search(album.Title, album.Artist);
+        Album? albumData;
+        try
+        {
+            albumData = await _search(album.Title, album.Artist);
+        }
+        catch (HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.ServiceUnavailable)
+        {
+            return new ObjectResult("音楽検索サービスを一時的に利用できません。時間をおいて再度お試しください。")
+            {
+                StatusCode = StatusCodes.Status503ServiceUnavailable,
+            };
+        }
         if (albumData is null)
         {
             return new BadRequestObjectResult($"指定されたアルバムが見つかりませんでした。Title: {album.Title}, Artist: {album.Artist}");

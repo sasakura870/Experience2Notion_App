@@ -10,6 +10,8 @@
 
 ## [CreateMusicAlbumPage](../Experience2Notion_App/CreateMusicAlbumPageFunction.cs)
 
+- アルバム検索が503で終了した場合は、画像取得・登録を行わずHTTP 503で再実行を案内する。候補なしは従来どおり400。登録時の503にはこの案内を適用しない。
+
 - 本文がJSONの null、`title` または `artist` が未指定・空白、あるいは検索結果が null なら400。
 - MusicAlbumSearchClient がMusicBrainzとCover Art Archiveを参照する。Spotifyへの切り替えはない。先頭画像のURLからFunctionが HttpClient で取得し、JPEGとしてアップロードする。
 - 画像候補がない場合も空のバイト配列でアップロードを試みる。検索結果の名前、アーティスト一覧、外部URL、発売日、画像IDを渡す。Run に例外を400に変換する catch はない。
