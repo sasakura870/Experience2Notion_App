@@ -10,9 +10,10 @@ public class RunTests
     private readonly List<(byte[] Bytes, string Mime)> _uploads = [];
     private readonly List<string> _registeredIds = [];
 
-    private CreateMusicAlbumPageFunction Create(Album? album)
+    private CreateMusicAlbumPageFunction Create(Album? album, HttpRequestException? searchError = null,
+        HttpRequestException? registrationError = null)
         => new(NullLogger<CreateMusicAlbumPageFunction>.Instance,
-            (_, _) => Task.FromResult(album),
+            (_, _) => searchError == null ? Task.FromResult(album) : Task.FromException<Album?>(searchError),
             url =>
             {
                 _downloads.Add(url);
@@ -26,8 +27,35 @@ public class RunTests
             (_, _, _, _, id) =>
             {
                 _registeredIds.Add(id);
+                if (registrationError != null)
+                    throw registrationError;
                 return Page();
             });
+
+    [Fact]
+    public async Task 検索が503なら登録せず再実行を案内する()
+    {
+        var function = Create(null, new HttpRequestException("内部情報", null, System.Net.HttpStatusCode.ServiceUnavailable));
+
+        var result = Assert.IsType<Microsoft.AspNetCore.Mvc.ObjectResult>(
+            await function.Run(Request(new { title = "X", artist = "Y" })));
+
+        Assert.Equal(503, result.StatusCode);
+        Assert.Equal("音楽検索サービスを一時的に利用できません。時間をおいて再度お試しください。", result.Value);
+        Assert.Empty(_downloads);
+        Assert.Empty(_uploads);
+        Assert.Empty(_registeredIds);
+    }
+
+    [Fact]
+    public async Task 登録が503なら検索失敗に変換しない()
+    {
+        var error = new HttpRequestException(null, null, System.Net.HttpStatusCode.ServiceUnavailable);
+        var function = Create(new Album(), registrationError: error);
+
+        Assert.Same(error, await Assert.ThrowsAsync<HttpRequestException>(
+            () => function.Run(Request(new { title = "X", artist = "Y" }))));
+    }
 
     [Theory]
     [InlineData(" ", "Y")]
