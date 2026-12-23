@@ -2,6 +2,8 @@
 
 Draft作成後は[Appの独立レビュー](independent-review.md)に従い、指摘対応と再レビューの履歴を起点に返す。
 
+定期運用で作ったPRは[Appの実績評価](merge-assessment.md)でマージ後も追跡する。人間の承認を継続する。
+
 手動と定期のどちらでも [ライブラリの共通方針](https://github.com/sasakura870/Experience2Notion/blob/main/docs/autonomous-maintenance.md) を先に適用する。隣接配置なら `../Experience2Notion/docs/autonomous-maintenance.md` をAppのルートから読める。共同変更の検証時は関連PRの版を使い、参照したSHAを記録する。共通方針や実行権限を確認できない場合は調査にとどめる。
 
 [保守判断](../.agents/skills/e2n-app-maintenance/SKILL.md) から [バグ探索](../.agents/skills/e2n-app-bug-hunt/SKILL.md)、[仕様変更調査](../.agents/skills/e2n-app-api-change/SKILL.md)、[リファクタリング評価](../.agents/skills/e2n-app-refactor/SKILL.md) を選ぶ。実装前に [AGENTS.md](../AGENTS.md) と [技術仕様](TECHNICAL_SPECIFICATION.md) を照合する。アプリ固有の制約を共通方針に加え、両方を満たす範囲で作業する。

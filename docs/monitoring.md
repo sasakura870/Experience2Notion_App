@@ -1,5 +1,7 @@
 # Appの定期点検
 
+試行中は[Appの実績評価](merge-assessment.md)を毎日更新し、日曜に変更種別ごとの累計を共通週報へ渡す。
+
 [ライブラリの共通タスク](https://github.com/sasakura870/Experience2Notion/blob/main/docs/monitoring.md) から実行する。日本時間の毎朝9時に両方を確認し、実行元の会話へまとめて報告する。App側に別の予約は作らない。適用前は両リポジトリの対象PRの版で試行する。
 
 ## 当番と確認箇所
