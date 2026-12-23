@@ -5,6 +5,8 @@ description: Experience2Notion_Appの自律保守候補で、ショートカッ�
 
 # 保守判断
 
+Phase 5では[独立レビュー](../../../docs/independent-review.md)に従う。実装担当とは別にHTTP契約・検索上限・DIと両側の差分を照合し、同一指摘の反復や修正上限で人間に引き継ぐ。
+
 [作業ルール](../../../AGENTS.md)、[自律保守の判断基準](../../../docs/autonomous-maintenance.md)、[技術仕様](../../../docs/TECHNICAL_SPECIFICATION.md) を確認し、依頼の権限内で進める。
 
 共通の実行記録から参照SHAと割当枠を確認し、目的に合う調査手順を選ぶ。入力、Run、ライブラリ呼び出し、HTTP結果の順に影響を追う。既存のライブラリ側の対処で解決する場合は追加起票を見送る。
