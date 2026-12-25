@@ -1,4 +1,6 @@
-﻿using Google.Apis.Books.v1.Data;
+﻿using Experience2Notion.Exceptions;
+using Microsoft.AspNetCore.Mvc;
+using Google.Apis.Books.v1.Data;
 using System.Text.Json;
 using Microsoft.Extensions.Logging.Abstractions;
 using static Experience2Notion_App.UnitTests.Helpers.FunctionChecks;
@@ -61,5 +63,75 @@ public class RunTests
         Assert.Equal("123", page.Title);
         Assert.Empty(page.Authors);
         Assert.Equal("cover", page.Id);
+    }
+
+    [Fact]
+    public async Task 書籍検索で独自例外が発生した場合は後続処理を行わず400と例外メッセージを返す()
+    {
+        const string message = "書籍検索に失敗しました。";
+        var calls = new List<string>();
+        var function = new CreateBookPageFunction(NullLogger<CreateBookPageFunction>.Instance,
+            _ =>
+            {
+                calls.Add("search");
+                throw new Experience2NotionException(message);
+            },
+            (_, _) =>
+            {
+                calls.Add("download");
+                return Task.FromResult((new byte[] { 1 }, "image/png"));
+            },
+            (_, _, _) =>
+            {
+                calls.Add("upload");
+                return Task.FromResult("cover");
+            },
+            (_, _, _, _, _) =>
+            {
+                calls.Add("register");
+                return Page();
+            });
+
+        var result = await function.Run(Request(new { isbn = "123" }));
+
+        var error = Assert.IsType<BadRequestObjectResult>(result);
+        Assert.Equal(400, error.StatusCode);
+        Assert.Equal(message, error.Value);
+        Assert.Equal(["search"], calls);
+    }
+
+    [Fact]
+    public async Task 書影取得で独自例外が発生した場合は後続処理を行わず400と例外メッセージを返す()
+    {
+        const string message = "書影取得に失敗しました。";
+        var calls = new List<string>();
+        var function = new CreateBookPageFunction(NullLogger<CreateBookPageFunction>.Instance,
+            _ =>
+            {
+                calls.Add("search");
+                return Task.FromResult(new Volume.VolumeInfoData { Title = "架空の本" });
+            },
+            (_, _) =>
+            {
+                calls.Add("download");
+                throw new Experience2NotionException(message);
+            },
+            (_, _, _) =>
+            {
+                calls.Add("upload");
+                return Task.FromResult("cover");
+            },
+            (_, _, _, _, _) =>
+            {
+                calls.Add("register");
+                return Page();
+            });
+
+        var result = await function.Run(Request(new { isbn = "123" }));
+
+        var error = Assert.IsType<BadRequestObjectResult>(result);
+        Assert.Equal(400, error.StatusCode);
+        Assert.Equal(message, error.Value);
+        Assert.Equal(["search", "download"], calls);
     }
 }
